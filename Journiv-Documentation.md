@@ -1,4 +1,17 @@
-### Highly Recommended: Use HTTPS
+## Recommendations
+
+### Disable New Account Creation
+
+After setting up your initial account(s) in Journiv, you can prevent any further sign-ups by adding the following environment variable to your Docker configuration:
+
+```bash
+DISABLE_SIGNUP=true
+```
+
+This ensures that no new user accounts can be created through the registration or authentication flows. When `DISABLE_SIGNUP=true`, new user creation is completely disabled, including OIDC auto-provisioning, even if `OIDC_AUTO_PROVISION=true`. Existing OIDC-linked accounts can still sign in normally, but no new accounts will be created through any authentication method.
+
+
+### Use HTTPS
 
 Journiv works on your local network using plain HTTP, but enabling HTTPS dramatically improves the experience, especially when accessing through a web browser. Many browsers restrict advanced features (secure storage, service workers, etc.) on HTTP connections.
 
