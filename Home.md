@@ -284,6 +284,7 @@ Enable Single Sign-On authentication with your existing identity provider.
 - An OIDC-compliant identity provider (Pocket ID, Keycloak, Authentik, Auth0, etc.)
 - Admin access to your identity provider to register Journiv as a client
 - HTTPS enabled for both Journiv and your identity provider (recommended)
+- Redis is required when OIDC login is enabled because Journiv must store temporary authentication state (nonce, PKCE, login state) in a shared place accessible to multiple workers/processes. Without Redis, OIDC callbacks can unpredictably fail. 
 
 ### Quick Start: Pocket ID Example
 
@@ -307,12 +308,20 @@ Please ensure you have completed the initial setup of your OIDC provider.
 
 3. Save and copy the **Client ID** and/or **Client Secret** (you'll need this)
 
-#### Step 3: Configure Journiv
+#### Step 3: Add Redis as a dependency
+Restart Journiv container with redis as a dependency.
+Refer to docker-compose.prod.sqlite.yml or docker-compose.prod.postgres.yml for example. 
+
+#### Step 4: Configure Journiv
 
 Add these environment variables to your Journiv deployment:
 
 **Docker Compose Environment or .env file:**
 ```yaml
+      # Redis URL
+        REDIS_URL=redis://redis:6379/0
+      # Domain scheme - must be https with OIDC enabled
+        DOMAIN_SCHEME=https
       # OIDC Configuration
       - OIDC_ENABLED=true
       - OIDC_ISSUER=https://pocketid.example.com
@@ -323,7 +332,7 @@ Add these environment variables to your Journiv deployment:
       - OIDC_AUTO_PROVISION=true
 ```
 
-#### Step 4: Test SSO Login
+#### Step 5: Test SSO Login
 
 1. Open Journiv in your browser
 2. Click **"Sign in with SSO"** on the login page
